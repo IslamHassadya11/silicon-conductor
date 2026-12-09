@@ -1,0 +1,4 @@
+build*/
+*.cmdbuf
+frame*.png
+!docs/frame0.png
