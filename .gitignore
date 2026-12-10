@@ -2,3 +2,6 @@ build*/
 *.cmdbuf
 frame*.png
 !docs/frame0.png
+!tests/system/golden/frame0.png
+__pycache__/
+.pytest_cache/

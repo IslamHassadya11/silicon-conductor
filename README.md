@@ -68,7 +68,8 @@ each one solves.
 ```sh
 cmake -S . -B build
 cmake --build build -j
-./build/tgd_tests                              # 14 tests across all layers
+./build/tgd_tests                              # unit tests across all layers
+python -m pytest tests/system -v               # end-to-end system tests (Python)
 ./build/tgd_demo --frames 3 --out .            # writes frame0.png ... and frame0.cmdbuf
 ./build/tgd_demo --trace                       # print what each layer does
 ./build/tgd_demo --fault                       # inject a GPU page fault
@@ -100,7 +101,27 @@ next submit on that context: rejected (context lost)
 
 ## Tests
 
-`tests/tests.cpp` covers the buddy allocator, page table and guard pages, packet
+There are two levels of tests, and CI runs both on every push in three builds:
+release, AddressSanitizer and ThreadSanitizer (`.github/workflows/ci.yml`).
+
+**System tests** (`tests/system`, Python and pytest) treat the stack as a black
+box. They run the real programs and check what comes out:
+- every frame is written, at the right size, with the scene in it
+- each frame matches a golden image (with a small tolerance for compiler
+  differences), so a rendering regression fails the build
+- rendering is deterministic even though tiles are drawn by several threads
+- the statistics stay healthy: no dropped draws, rejected submissions or
+  faults, state filtering still working, TLB hit rate above 90%, and clears
+  done without memory reads
+- fault injection resets only the faulting context, and the process survives
+- the trace shows every job submitted, started and signalled, in that order
+- the command-buffer decoder handles captured frames and rejects corrupt files
+- bad command-line arguments fail cleanly
+
+The suite was checked against planted bugs: a broken fill rule fails the unit
+tests, and wrong lighting fails the golden-image test.
+
+**Unit tests** (`tests/tests.cpp`) cover the buddy allocator, page table and guard pages, packet
 encoding, the UMD's state filtering and debug layer, every kind of command
 buffer the KMD must reject, fence ordering, scheduler priority, deferred free,
 the top-left fill rule (two triangles sharing an edge cover every pixel exactly
