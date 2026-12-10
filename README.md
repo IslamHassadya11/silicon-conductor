@@ -1,4 +1,6 @@
-# tiny-gpu-driver
+# The Silicon Conductor
+
+*A tiny GPU driver stack.*
 
 A small GPU driver stack in C++17, from a Direct3D-style API down to a simulated
 tile-based GPU. It runs on any machine with no real GPU: the "hardware" is
